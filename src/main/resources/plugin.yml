@@ -1,0 +1,12 @@
+name: TPoD-Discord-Addon
+version: 1.0.18
+main: de.maxzwo.tpoddiscord.DiscordAddon
+api-version: '26.3'
+author: MaxZwo
+depend: [DiscordSRV]
+softdepend: [TPoD-Core, TPoD-SMP-Core]
+commands:
+  tpoddiscord:
+    description: TPoD Discord setup and status (console only)
+    usage: /tpoddiscord status|setup|activate|pause|forums
+permissions: {}

@@ -1,0 +1,22 @@
+# Install on both Minecraft servers. Mode is inferred from loaded TPoD-Core.
+# No bot token here: DiscordSRV config.yml stores it locally.
+# No Discord modifications until console: tpoddiscord setup -> activate.
+enabled: false
+# For SMP only (must be its actual invite URL):
+invite-url: ''
+# Optional voice category ID; blank = locate unique voice category (Laberecke / SMP Voice-Chat).
+# If none exists, setup creates a "Sprachkanäle" category on SMP.
+voice-category-id: ''
+# Optional: use exact channel/role IDs if you have duplicate names.
+# SMP mapping is populated by the setup command. Do not copy main IDs to SMP.
+smp:
+  verification-channel-id: ''
+  verified-role-id: ''
+  tickets:
+    channel-id: ''
+    category-id: ''
+  team-overview:
+    channel-id: ''
+  statistics:
+    total-channel-id: ''
+  rank-roles: {}

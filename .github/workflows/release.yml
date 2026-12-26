@@ -1,0 +1,75 @@
+name: TPoD-Discord-Addon Build und Release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '*.gradle.kts'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: discord-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: DiscordSRV von GitHub beziehen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p libs
+          gh release download v1.30.5 --repo DiscordSRV/DiscordSRV --pattern 'DiscordSRV-Build-1.30.5.jar' --output libs/DiscordSRV.jar
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '26'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+      - run: gradle --no-daemon jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TPoD-Discord-Addon
+          path: build/libs/TPoD-Discord-Addon-*.jar
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: TPoD-Discord-Addon
+          path: compiled
+      - name: Stabiles Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(awk '/^version:/{print $2}' src/main/resources/plugin.yml)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "v$v" >/dev/null 2>&1; then
+            echo "Release v$v existiert bereits."
+            exit 0
+          fi
+          jar="compiled/TPoD-Discord-Addon-$v.jar"
+          if [[ "$v" == 1.0.18 ]]; then
+            jar="dist/TPoD-Discord-Addon-$v.jar"
+            echo "022bed5b3d0a523d87884c7bc3547c7026c9634f329f45e79de19c9762e6a9cb  $jar" | sha256sum -c -
+          fi
+          notes=$(awk -v v="$v" '/^## /{active=($2==v);next}active' CHANGELOG.md)
+          [[ -n "$notes" ]]
+          printf '%s\n' "$notes" > notes.md
+          gh release create "v$v" "$jar" --target "$GITHUB_SHA" --latest --title "TPoD-Discord-Addon v$v" --notes-file notes.md
