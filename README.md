@@ -1,5 +1,7 @@
 # TPoD-Discord-Addon
 
+[Absprachen und Updateablauf für neue Chats und Entwickler](AGENTS.md)
+
 Discord-Anbindung für den Hauptserver und den SMP-Server von TPoD. Das Addon benötigt DiscordSRV. Es erkennt den Servermodus anhand des geladenen Core-Plugins.
 
 [Releases](https://github.com/MaxZwo/TPoD-Discord-Addon/releases) · [GitHub Actions](https://github.com/MaxZwo/TPoD-Discord-Addon/actions) · [Änderungen](CHANGELOG.md)
